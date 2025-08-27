@@ -1,0 +1,497 @@
+SQL> SET LINES 100 PAGES 100;
+SQL> CL SCR
+SP2-1530: Command did not succeed
+SQL> CREATE TABLE DEPARTMENT
+  2  (
+  3  DEPT_ID NUMBER(3) PRIMARY KEY,
+  4  DEPT_NAME VARCHAR(10) NOT NULL ,
+  5  LOCATION VARCHAR(10)
+  6  );
+
+Table created.
+
+SQL> CREATE TABLE EMPLOYEE
+  2  (
+  3  EMP_ID NUMBER(3) PRIMARY KEY,
+  4  FIRST_NAME VARCHAR(10) NOT NULL ,
+  5  LAST_NAME VARCHAR(10) NOT NULL ,
+  6  PHONE VARCHAR(10) UNIQUE,
+  7  HIREDATE DATE DEFAULT SYSDATE,
+  8  JOB_ID VARCHAR(10) ,
+  9  SALARY NUMBER(10) CHECK(SALARY>0),
+ 10  DEPT_ID NUMBER(3), FOREIGN KEY(DEPT_ID) REFRENCES DEPARTMENT(DEPT_ID)
+ 11  );
+DEPT_ID NUMBER(3), FOREIGN KEY(DEPT_ID) REFRENCES DEPARTMENT(DEPT_ID)
+                                        *
+ERROR at line 10:
+ORA-00905: missing keyword 
+
+
+SQL> CREATE TABLE EMPLOYEE
+  2  (
+  3  EMP_ID NUMBER(3) PRIMARY KEY,
+  4  FIRST_NAME VARCHAR(10) NOT NULL ,
+  5  LAST_NAME VARCHAR(10) NOT NULL ,
+  6  PHONE VARCHAR(10) UNIQUE,
+  7  HIREDATE DATE DEFAULT SYSDATE,
+  8  JOB_ID VARCHAR(10) ,
+  9  SALARY NUMBER(10) CHECK(SALARY>0),
+ 10  DEPT_ID NUMBER(3), FOREIGN KEY(DEPT_ID) REFERENCES DEPARTMENT(DEPT_ID)
+ 11  );
+
+Table created.
+
+SQL> CREATE TABLE PROJECT
+  2  (
+  3  PROJ_ID NUMBER(3) PRIMARY KEY,
+  4  PROJ_NAME VARCHAR(10) NOT NULL,
+  5  START_DATE DATE ,
+  6  END_DATE DATE ,
+  7  DEPT_ID NUMBER(3),FOREIGN KEY(DEPT_ID) REFERENCES DEPARTMENT(DEPT_ID)
+  8  );
+
+Table created.
+
+SQL> CREATE TABLE EMPLOYEE_PROJECT
+  2  (
+  3  EMP_ID NUMBER(3) , FOREIGN KEY(EMP_ID) REFERENCES EMPLOYEE(EMP_ID),
+  4  PROJ_ID NUMBER(3) , FOREIGN KEY(PROJ_ID) REFERENCES PROJECT(PROJ_ID),
+  5  ROLE VARCHAR(50),
+  6  );
+)
+*
+ERROR at line 6:
+ORA-00904: : invalid identifier 
+
+
+SQL> CREATE TABLE EMPLOYEE_PROJECT
+  2  (
+  3  EMP_ID NUMBER(3) , FOREIGN KEY(EMP_ID) REFERENCES EMPLOYEE(EMP_ID),
+  4  PROJ_ID NUMBER(3) , FOREIGN KEY(PROJ_ID) REFERENCES PROJECT(PROJ_ID),
+  5  ROLE VARCHAR(50)
+  6  );
+
+Table created.
+
+SQL> DESC DEPARTMENT;
+ Name                                                  Null?    Type
+ ----------------------------------------------------- -------- ------------------------------------
+ DEPT_ID                                               NOT NULL NUMBER(3)
+ DEPT_NAME                                             NOT NULL VARCHAR2(10)
+ LOCATION                                                       VARCHAR2(10)
+
+SQL> DESC EMPLOYEE
+ Name                                                  Null?    Type
+ ----------------------------------------------------- -------- ------------------------------------
+ EMP_ID                                                NOT NULL NUMBER(3)
+ FIRST_NAME                                            NOT NULL VARCHAR2(10)
+ LAST_NAME                                             NOT NULL VARCHAR2(10)
+ PHONE                                                          VARCHAR2(10)
+ HIREDATE                                                       DATE
+ JOB_ID                                                         VARCHAR2(10)
+ SALARY                                                         NUMBER(10)
+ DEPT_ID                                                        NUMBER(3)
+
+SQL> DESC PROJECT
+ Name                                                  Null?    Type
+ ----------------------------------------------------- -------- ------------------------------------
+ PROJ_ID                                               NOT NULL NUMBER(3)
+ PROJ_NAME                                             NOT NULL VARCHAR2(10)
+ START_DATE                                                     DATE
+ END_DATE                                                       DATE
+ DEPT_ID                                                        NUMBER(3)
+
+SQL> DESC EMPLOYEE_PROJECT
+ Name                                                  Null?    Type
+ ----------------------------------------------------- -------- ------------------------------------
+ EMP_ID                                                         NUMBER(3)
+ PROJ_ID                                                        NUMBER(3)
+ ROLE                                                           VARCHAR2(50)
+
+SQL> CREATE TABLE DUMMY
+  2  (
+  3  ID NUMBER(3) PRIMARY KEY,
+  4  NAME VARCHAR(10) NOT NULL ,
+  5  LOCATION VARCHAR(20) CHECK(LENGTH(LOCATION)>3),
+  6  );
+)
+*
+ERROR at line 6:
+ORA-00904: : invalid identifier 
+
+
+SQL> CREATE TABLE DUMMY
+  2  (
+  3  ID NUMBER(3) PRIMARY KEY,
+  4  NAME VARCHAR(10) NOT NULL ,
+  5  LOCATION VARCHAR(20) CHECK(LENGTH(LOCATION)>3)
+  6  );
+
+Table created.
+
+SQL> DESC DUMMY ;
+ Name                                                  Null?    Type
+ ----------------------------------------------------- -------- ------------------------------------
+ ID                                                    NOT NULL NUMBER(3)
+ NAME                                                  NOT NULL VARCHAR2(10)
+ LOCATION                                                       VARCHAR2(20)
+
+SQL> ALTER TABLE DUMMY
+  2  ADD AGE NUMBER(3) CHECK(AGE>18);
+
+Table altered.
+
+SQL> DESC DUMMY
+ Name                                                  Null?    Type
+ ----------------------------------------------------- -------- ------------------------------------
+ ID                                                    NOT NULL NUMBER(3)
+ NAME                                                  NOT NULL VARCHAR2(10)
+ LOCATION                                                       VARCHAR2(20)
+ AGE                                                            NUMBER(3)
+
+SQL> ALTER TABLE DUMMY
+  2  RENAME COLUMN LOCATION TO LOC ;
+
+Table altered.
+
+SQL> DESC DUMMY
+ Name                                                  Null?    Type
+ ----------------------------------------------------- -------- ------------------------------------
+ ID                                                    NOT NULL NUMBER(3)
+ NAME                                                  NOT NULL VARCHAR2(10)
+ LOC                                                            VARCHAR2(20)
+ AGE                                                            NUMBER(3)
+
+SQL> ALTER TABLE DUMMY
+  2  DROP COLUMN LOC;
+
+Table altered.
+
+SQL> DESC DUMMHY
+ERROR:
+ORA-04043: object DUMMHY does not exist 
+
+
+SQL> DESC DUMMY
+ Name                                                  Null?    Type
+ ----------------------------------------------------- -------- ------------------------------------
+ ID                                                    NOT NULL NUMBER(3)
+ NAME                                                  NOT NULL VARCHAR2(10)
+ AGE                                                            NUMBER(3)
+
+SQL> ALTER TABLE DUMMY
+  2  FLASKBACK COLUMN LOC;
+FLASKBACK COLUMN LOC
+*
+ERROR at line 2:
+ORA-01735: invalid ALTER TABLE option 
+
+
+SQL> ALTER TABLE DUMMY
+  2  FLASKBACK COLUMN LOC;
+FLASKBACK COLUMN LOC
+*
+ERROR at line 2:
+ORA-01735: invalid ALTER TABLE option 
+
+
+SQL> ALTER TABLE DUMMY
+  2  FLASHBACK COLUMN LOC;
+FLASHBACK COLUMN LOC
+          *
+ERROR at line 2:
+ORA-02000: missing ARCHIVE keyword 
+
+
+SQL> DROP TABLE DUMMY ;
+
+Table dropped.
+
+SQL> FLASHBACK TABLE DUMMY ;
+FLASHBACK TABLE DUMMY 
+                     *
+ERROR at line 1:
+ORA-00921: unexpected end of SQL command 
+
+
+SQL> FLASHBACK TABLE DUMMY
+  2  TO BEFORE DROP;
+
+Flashback complete.
+
+SQL> DESC DUMMY;
+ Name                                                  Null?    Type
+ ----------------------------------------------------- -------- ------------------------------------
+ ID                                                    NOT NULL NUMBER(3)
+ NAME                                                  NOT NULL VARCHAR2(10)
+ AGE                                                            NUMBER(3)
+
+SQL> DROP DUMMY ;
+DROP DUMMY 
+     *
+ERROR at line 1:
+ORA-00950: invalid DROP option 
+
+
+SQL> DROP TABLE DUMMY
+  2  ;
+
+Table dropped.
+
+SQL> DESC DUMMY
+ERROR:
+ORA-04043: object DUMMY does not exist 
+
+
+SQL> FLASHBACK TABLE DUMMY
+  2  TO BEFORE DROP;
+
+Flashback complete.
+
+SQL> DESC DUMMY
+ Name                                                  Null?    Type
+ ----------------------------------------------------- -------- ------------------------------------
+ ID                                                    NOT NULL NUMBER(3)
+ NAME                                                  NOT NULL VARCHAR2(10)
+ AGE                                                            NUMBER(3)
+
+SQL> ALTER TABLE DUMMY
+  2  ADD COLUMN GENDER VARCHAR(10) ;
+ADD COLUMN GENDER VARCHAR(10) 
+    *
+ERROR at line 2:
+ORA-00904: : invalid identifier 
+
+
+SQL> ALTER TABLE DUMMY
+  2  ADD GENDER VARCHAR(!0);
+ADD GENDER VARCHAR(!0)
+                   *
+ERROR at line 2:
+ORA-00910: specified length too long for its datatype 
+
+
+SQL> ALTER TABLE GENDER
+  2  A
+  3  
+SQL> ALTER TABLE DUMMY
+  2  ADD GENDER VARCHAR(10);
+
+Table altered.
+
+SQL> DESC DUMMY;
+ Name                                                  Null?    Type
+ ----------------------------------------------------- -------- ------------------------------------
+ ID                                                    NOT NULL NUMBER(3)
+ NAME                                                  NOT NULL VARCHAR2(10)
+ AGE                                                            NUMBER(3)
+ GENDER                                                         VARCHAR2(10)
+
+SQL> ALTER TABLE DUMMY
+  2  RENAME COLUMN NAME TO FULL_NAME;
+
+Table altered.
+
+SQL> DESC TABLE;
+ERROR:
+ORA-00931: missing identifier 
+
+
+SQL> DESC DUMMY ;
+ Name                                                  Null?    Type
+ ----------------------------------------------------- -------- ------------------------------------
+ ID                                                    NOT NULL NUMBER(3)
+ FULL_NAME                                             NOT NULL VARCHAR2(10)
+ AGE                                                            NUMBER(3)
+ GENDER                                                         VARCHAR2(10)
+
+SQL> ALTER TABLE DUMMY
+  2  MODIFY FULL_NAME VARCHAR(20);
+
+Table altered.
+
+SQL> DESC DUMMY;
+ Name                                                  Null?    Type
+ ----------------------------------------------------- -------- ------------------------------------
+ ID                                                    NOT NULL NUMBER(3)
+ FULL_NAME                                             NOT NULL VARCHAR2(20)
+ AGE                                                            NUMBER(3)
+ GENDER                                                         VARCHAR2(10)
+
+SQL> ALTER TABLE DUMMY
+  2  MODIFY GENDER NOT NULL;
+
+Table altered.
+
+SQL> DESC DUMMY;
+ Name                                                  Null?    Type
+ ----------------------------------------------------- -------- ------------------------------------
+ ID                                                    NOT NULL NUMBER(3)
+ FULL_NAME                                             NOT NULL VARCHAR2(20)
+ AGE                                                            NUMBER(3)
+ GENDER                                                NOT NULL VARCHAR2(10)
+
+SQL> ALTER TABLE DUMMY
+  2  MODIFY GENDER NULL;
+
+Table altered.
+
+SQL> DESC DUMMY;
+ Name                                                  Null?    Type
+ ----------------------------------------------------- -------- ------------------------------------
+ ID                                                    NOT NULL NUMBER(3)
+ FULL_NAME                                             NOT NULL VARCHAR2(20)
+ AGE                                                            NUMBER(3)
+ GENDER                                                         VARCHAR2(10)
+
+SQL> ALTER TABLE DUMMY
+  2  ADD CONSTRAINTS CHECK_AGE CHECK(AGE>18);
+
+Table altered.
+
+SQL> DESC DUMMY;
+ Name                                                  Null?    Type
+ ----------------------------------------------------- -------- ------------------------------------
+ ID                                                    NOT NULL NUMBER(3)
+ FULL_NAME                                             NOT NULL VARCHAR2(20)
+ AGE                                                            NUMBER(3)
+ GENDER                                                         VARCHAR2(10)
+
+SQL> SELECT CONSTRAINT_NAME,CONSTRAINT_TYPE
+  2  FROM USER_CONSTRAINTS
+  3  WHERE TABLE_NAME = 'DUMMY';
+
+CONSTRAINT_NAME                C                                                                    
+------------------------------ -                                                                    
+BIN$8eZ3QrQdRwG8rzPsokFx/g==$1 C                                                                    
+CHECK_AGE                      C                                                                    
+BIN$ZU8Cqb9qQpW9JsHIkdUsEg==$1 P                                                                    
+BIN$isJfz8PLQrKJc3kpa6JTVA==$1 C                                                                    
+
+SQL> SELECT CONSTRAINT_NAME , CONSTRAINT_TYPE , SEARCH_CONDITION , TABLE_NAME
+  2  FROM USER_CONSTRAINTS
+  3  WHERE TABLE_NAME = 'DUMMY';
+
+CONSTRAINT_NAME                C                                                                    
+------------------------------ -                                                                    
+SEARCH_CONDITION                                                                                    
+--------------------------------------------------------------------------------                    
+TABLE_NAME                                                                                          
+------------------------------                                                                      
+BIN$8eZ3QrQdRwG8rzPsokFx/g==$1 C                                                                    
+"FULL_NAME" IS NOT NULL                                                                             
+DUMMY                                                                                               
+                                                                                                    
+CHECK_AGE                      C                                                                    
+AGE>18                                                                                              
+DUMMY                                                                                               
+                                                                                                    
+BIN$ZU8Cqb9qQpW9JsHIkdUsEg==$1 P                                                                    
+                                                                                                    
+DUMMY                                                                                               
+                                                                                                    
+BIN$isJfz8PLQrKJc3kpa6JTVA==$1 C                                                                    
+AGE>18                                                                                              
+DUMMY                                                                                               
+                                                                                                    
+
+SQL> SET LINES 1000 PAGES 1000
+SQL> 
+SQL> SELECT CONSTRAOINT_NAME , CONSTRIANT_TYPE , SEARCH_CONDITION, TABLE_NAME
+  2  FROM USER_CONSTRAINTS
+  3  WHERE TABLE_NAME IN 'DUMMY';
+SELECT CONSTRAOINT_NAME , CONSTRIANT_TYPE , SEARCH_CONDITION, TABLE_NAME
+                          *
+ERROR at line 1:
+ORA-00904: "CONSTRIANT_TYPE": invalid identifier 
+
+
+SQL> SELECT CONSTRAINT_NAME , CONSTRAINT_TYPE , SEARCH_CONDITION, TABLE_NAME
+  2  FROM USER_CONSTRAINTS
+  3  WHERE TABLE_NAME IN 'DUMMY';
+
+CONSTRAINT_NAME                C SEARCH_CONDITION                                                                 TABLE_NAME                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            
+------------------------------ - -------------------------------------------------------------------------------- ------------------------------                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        
+BIN$8eZ3QrQdRwG8rzPsokFx/g==$1 C "FULL_NAME" IS NOT NULL                                                          DUMMY                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+CHECK_AGE                      C AGE>18                                                                           DUMMY                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+BIN$ZU8Cqb9qQpW9JsHIkdUsEg==$1 P                                                                                  DUMMY                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+BIN$isJfz8PLQrKJc3kpa6JTVA==$1 C AGE>18                                                                           DUMMY                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+
+SQL> ALTER TABLE DUMMY
+  2  DROP CONSTRAINTS CHECK_AGE;
+
+Table altered.
+
+SQL> DESC DUMMY;
+ Name                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              Null?    Type
+ ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -------- ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ ID                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                NOT NULL NUMBER(3)
+ FULL_NAME                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         NOT NULL VARCHAR2(20)
+ AGE                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        NUMBER(3)
+ GENDER                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     VARCHAR2(10)
+
+SQL> ALTER TABLE DUMMY
+  2  ADD CONSTRAINTS CHECK(AGE>18);
+ADD CONSTRAINTS CHECK(AGE>18)
+                            *
+ERROR at line 2:
+ORA-02438: Column check constraint cannot reference other columns 
+
+
+SQL> ALTER TABLE DUMMY
+  2  ADD CONSTRAINTS CHECK_AGE CHECK(AGE>18);
+
+Table altered.
+
+SQL> DESC DUMMY
+ Name                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              Null?    Type
+ ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -------- ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ ID                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                NOT NULL NUMBER(3)
+ FULL_NAME                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         NOT NULL VARCHAR2(20)
+ AGE                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        NUMBER(3)
+ GENDER                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     VARCHAR2(10)
+
+SQL> SELECT CONSTRAINT_TYPE , CONSTRAINT_NAME , SEARCH_CONDITION
+  2  FROM USER_CONSTRAINTS
+  3  WHERE TABLE_NAME = 'DUMMY';
+
+C CONSTRAINT_NAME                SEARCH_CONDITION                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       
+- ------------------------------ --------------------------------------------------------------------------------                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       
+C BIN$8eZ3QrQdRwG8rzPsokFx/g==$1 "FULL_NAME" IS NOT NULL                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                
+C CHECK_AGE                      AGE>18                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+P BIN$ZU8Cqb9qQpW9JsHIkdUsEg==$1                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        
+C BIN$isJfz8PLQrKJc3kpa6JTVA==$1 AGE>18                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+
+SQL> ALTER TABLE DUMMY
+  2  DROP CONSTRAINTS BIN$isJfz8PLQrKJc3kpa6JTVA==$1 ;
+DROP CONSTRAINTS BIN$isJfz8PLQrKJc3kpa6JTVA==$1 
+                                           *
+ERROR at line 2:
+ORA-01735: invalid ALTER TABLE option 
+
+
+SQL> ALTER TABLE DUMMY
+  2  DROP CONSTRAINTS BIN$isJfz8PLQrKJc3kpa6JTVA ;
+DROP CONSTRAINTS BIN$isJfz8PLQrKJc3kpa6JTVA 
+                 *
+ERROR at line 2:
+ORA-02443: Cannot drop constraint  - nonexistent constraint 
+
+
+SQL> SELECT constraint_name, constraint_type, table_name
+  2  FROM user_constraints
+  3  WHERE table_name = 'EMPLOYEE';
+
+CONSTRAINT_NAME                C TABLE_NAME                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             
+------------------------------ - ------------------------------                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         
+SYS_C0010181                   C EMPLOYEE                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               
+SYS_C0010182                   C EMPLOYEE                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               
+SYS_C0010183                   C EMPLOYEE                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               
+SYS_C0010184                   P EMPLOYEE                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               
+SYS_C0010185                   U EMPLOYEE                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               
+SYS_C0010186                   R EMPLOYEE                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               
+
+6 rows selected.
+
+SQL> ALTER TABLE EMPLOYEE
+  2  
